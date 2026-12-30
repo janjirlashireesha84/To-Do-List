@@ -4,118 +4,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> TODO - To Do List App</title>
+    <title>My To-Do List</title>
+
+    <!-- Connect CSS file -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="app">
+    <div class="container">
+        <h1>My To-Do List</h1>
+        <p class="subtitle">Organize your day, one task at a time.</p>
 
-        <aside class="sidebar">
-            <h2>TODO.</h2>
-            <p class="side-label">MENU</p>
+        <!-- Input section -->
+        <div class="input-section">
+            <input
+                type="text"
+                id="taskInput"
+                placeholder="Enter your task..."
+            >
+            <button id="addBtn" onclick="addTask()">Add</button>
+        </div>
 
-            <button class="nav active" data-filter="all">
-                All Tasks
-            </button>
-            <button class="nav" data-filter="pending">
-                Pending
-            </button>
-            <button class="nav" data-filter="completed">
-                Completed
-            </button>
+        <!-- Task list -->
+        <ul id="taskList"></ul>
 
-            <div class="sidebar-footer">
-                Stay organized.<br>
-                Stay productive.
-            </div>
-        </aside>
-
-        <main class="main-content">
-
-            <header>
-                <div>
-                    <h1>My Tasks</h1>
-                    <p>Manage your daily activities.</p>
-                </div>
-                <span class="profile">TD</span>
-            </header>
-
-            <section class="stats">
-
-                <div class="stat-card">
-                    <p>Total Tasks</p>
-                    <h2 id="totalTasks">0</h2>
-                </div>
-
-                <div class="stat-card">
-                    <p>Pending</p>
-                    <h2 id="pendingTasks">0</h2>
-                </div>
-
-                <div class="stat-card">
-                    <p>Completed</p>
-                    <h2 id="completedTasks">0</h2>
-                </div>
-
-            </section>
-
-            <section class="task-section">
-
-                <div class="section-heading">
-                    <h2>Task List</h2>
-                    <input
-                        type="text"
-                        id="searchInput"
-                        placeholder="Search tasks..."
-                    >
-                </div>
-
-                <form id="taskForm">
-
-                    <input
-                        type="text"
-                        id="taskInput"
-                        placeholder="Enter a new task..."
-                        required
-                    >
-
-                    <select id="priorityInput">
-                        <option value="Low">Low Priority</option>
-                        <option value="Medium" selected>Medium Priority</option>
-                        <option value="High">High Priority</option>
-                    </select>
-
-                    <input
-                        type="date"
-                        id="dateInput"
-                    >
-
-                    <button type="submit" id="submitButton">
-                        Add Task
-                    </button>
-
-                </form>
-
-                <div class="task-header">
-                    <span>Task</span>
-                    <span>Priority</span>
-                    <span>Due Date</span>
-                    <span>Actions</span>
-                </div>
-
-                <div id="taskList"></div>
-
-                <p id="emptyMessage">
-                    No tasks found. Add your first task!
-                </p>
-
-            </section>
-
-        </main>
+        <p id="taskCount">0 tasks remaining</p>
     </div>
 
+    <!-- Connect JavaScript file -->
     <script src="script.js"></script>
-
 </body>
 </html>
