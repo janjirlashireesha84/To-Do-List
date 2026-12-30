@@ -1,224 +1,124 @@
 
-const taskForm = document.getElementById("taskForm");
+// Get HTML elements
 const taskInput = document.getElementById("taskInput");
-const priorityInput = document.getElementById("priorityInput");
-const dateInput = document.getElementById("dateInput");
 const taskList = document.getElementById("taskList");
-const searchInput = document.getElementById("searchInput");
-const emptyMessage = document.getElementById("emptyMessage");
-const submitButton = document.getElementById("submitButton");
+const taskCount = document.getElementById("taskCount");
 
-// Load saved tasks
+// Load saved tasks from localStorage
 let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 
-let currentFilter = "all";
-let editingId = null;
-
-// Save tasks in browser storage
+// Save tasks to localStorage
 function saveTasks() {
     localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
-// Display tasks
+// Display tasks on the page
 function displayTasks() {
     taskList.innerHTML = "";
 
-    const searchText = searchInput.value.toLowerCase();
-
-    const filteredTasks = tasks.filter(task => {
-        const matchesFilter =
-            currentFilter === "all" ||
-            (currentFilter === "pending" && !task.completed) ||
-            (currentFilter === "completed" && task.completed);
-
-        const matchesSearch =
-            task.title.toLowerCase().includes(searchText);
-
-        return matchesFilter && matchesSearch;
-    });
-
-    emptyMessage.style.display =
-        filteredTasks.length === 0 ? "block" : "none";
-
-    filteredTasks.forEach(task => {
-
-        const row = document.createElement("div");
-        row.className = "task-item";
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li");
 
         if (task.completed) {
-            row.classList.add("completed");
+            li.classList.add("completed");
         }
 
-        // Task name and checkbox
-        const nameCell = document.createElement("div");
-        nameCell.className = "task-name";
-
+        // Create checkbox
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = task.completed;
 
         checkbox.addEventListener("change", () => {
-            task.completed = checkbox.checked;
+            tasks[index].completed = checkbox.checked;
             saveTasks();
             displayTasks();
         });
 
-        const title = document.createElement("span");
-        title.className = "task-title";
-        title.textContent = task.title;
+        // Create task text
+        const span = document.createElement("span");
+        span.className = "task-text";
+        span.textContent = task.text;
 
-        nameCell.append(checkbox, title);
+        // Create edit button
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.className = "edit-btn";
 
-        // Priority
-        const priorityCell = document.createElement("span");
-        priorityCell.className = `priority ${task.priority}`;
-        priorityCell.textContent = task.priority;
+        editBtn.onclick = () => editTask(index);
 
-        // Due date
-        const dateCell = document.createElement("span");
-        dateCell.textContent = task.date || "No date";
+        // Create delete button
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-btn";
 
-        // Action buttons
-        const actions = document.createElement("div");
-        actions.className = "actions";
+        deleteBtn.onclick = () => deleteTask(index);
 
-        const editButton = document.createElement("button");
-        editButton.textContent = "Edit";
-        editButton.addEventListener("click", () => {
-            editTask(task.id);
-        });
-
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.addEventListener("click", () => {
-            deleteTask(task.id);
-        });
-
-        actions.append(editButton, deleteButton);
-
-        row.append(
-            nameCell,
-            priorityCell,
-            dateCell,
-            actions
-        );
-
-        taskList.appendChild(row);
+        // Add elements to task list
+        li.append(checkbox, span, editBtn, deleteBtn);
+        taskList.appendChild(li);
     });
 
-    updateStatistics();
+    // Update remaining task count
+    const remaining = tasks.filter(task => !task.completed).length;
+    taskCount.textContent = `${remaining} tasks remaining`;
 }
 
 // Add a new task
-taskForm.addEventListener("submit", function(event) {
-    event.preventDefault();
+function addTask() {
+    const text = taskInput.value.trim();
 
-    const title = taskInput.value.trim();
-
-    if (!title) return;
-
-    if (editingId !== null) {
-
-        const task = tasks.find(t => t.id === editingId);
-
-        if (task) {
-            task.title = title;
-            task.priority = priorityInput.value;
-            task.date = dateInput.value;
-        }
-
-        editingId = null;
-        submitButton.textContent = "Add Task";
-
-    } else {
-
-        const newTask = {
-            id: Date.now(),
-            title: title,
-            priority: priorityInput.value,
-            date: dateInput.value,
-            completed: false
-        };
-
-        tasks.push(newTask);
+    if (text === "") {
+        alert("Please enter a task!");
+        return;
     }
 
-    saveTasks();
-    taskForm.reset();
-    priorityInput.value = "Medium";
-
-    displayTasks();
-});
-
-// Edit task
-function editTask(id) {
-    const task = tasks.find(t => t.id === id);
-
-    if (!task) return;
-
-    taskInput.value = task.title;
-    priorityInput.value = task.priority;
-    dateInput.value = task.date;
-
-    editingId = id;
-    submitButton.textContent = "Update Task";
-
-    taskInput.focus();
-}
-
-// Delete task
-function deleteTask(id) {
-    tasks = tasks.filter(task => task.id !== id);
-
-    if (editingId === id) {
-        editingId = null;
-        taskForm.reset();
-        priorityInput.value = "Medium";
-        submitButton.textContent = "Add Task";
-    }
-
-    saveTasks();
-    displayTasks();
-}
-
-// Filter tasks
-document.querySelectorAll(".nav").forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        document.querySelectorAll(".nav").forEach(nav => {
-            nav.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
-        currentFilter = button.dataset.filter;
-
-        displayTasks();
+    tasks.push({
+        text: text,
+        completed: false
     });
 
-});
+    saveTasks();
+    displayTasks();
 
-// Search tasks
-searchInput.addEventListener("input", displayTasks);
-
-// Update statistics
-function updateStatistics() {
-
-    const total = tasks.length;
-
-    const completed = tasks.filter(
-        task => task.completed
-    ).length;
-
-    const pending = total - completed;
-
-    document.getElementById("totalTasks").textContent = total;
-
-    document.getElementById("pendingTasks").textContent = pending;
-
-    document.getElementById("completedTasks").textContent = completed;
+    taskInput.value = "";
 }
 
-// Show saved tasks when application opens
+// Edit an existing task
+function editTask(index) {
+    const updatedText = prompt(
+        "Edit your task:",
+        tasks[index].text
+    );
+
+    if (updatedText === null) return;
+
+    if (updatedText.trim() === "") {
+        alert("Task cannot be empty!");
+        return;
+    }
+
+    tasks[index].text = updatedText.trim();
+
+    saveTasks();
+    displayTasks();
+}
+
+// Delete a task
+function deleteTask(index) {
+    if (confirm("Are you sure you want to delete this task?")) {
+        tasks.splice(index, 1);
+
+        saveTasks();
+        displayTasks();
+    }
+}
+
+// Add task when Enter key is pressed
+taskInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        addTask();
+    }
+});
+
+// Display saved tasks when page loads
 displayTasks();
